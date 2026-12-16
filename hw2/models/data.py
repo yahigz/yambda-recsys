@@ -23,7 +23,7 @@ def rows(archive, filename):
 
 def parse(field):
     # В словарях ключи записаны в одинарных кавычках. Сохраняем ID строками.
-    ratings = json.loads(field.replace("'", '"'))
+    ratings = json.loads(field.replace("'", "\""))
     if not isinstance(ratings, dict) or not set(ratings.values()) <= {0, 1}:
         raise ValueError("Expected a mapping from item ID to 0 or 1")
     return ratings
@@ -76,8 +76,8 @@ def load_train(archive, users, seed, index):
 
 def load_test(archive, users, index):
     selected = set(users)
-    return {row['userId']: {index.get(i, i): y for i, y in parse(row['testRatings']).items()}
-            for row in rows(archive, "user_ratings.gz") if row['userId'] in selected}
+    return {row["userId"]: {index.get(i, i): y for i, y in parse(row["testRatings"]).items()}
+            for row in rows(archive, "user_ratings.gz") if row["userId"] in selected}
 
 
 def documents(archive):

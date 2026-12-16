@@ -1,4 +1,4 @@
-"""Бинарная релевантность и усреднение по пользователям или группам «пользователь — опора»."""
+"""Бинарная релевантность и усреднение по пользователям или группам "пользователь — опора"."""
 from collections import Counter
 from math import log2, fsum
 from statistics import mean
@@ -24,21 +24,21 @@ def evaluate(predictions, histories, heldout, catalog, k=10):
     scores = {name: [] for name in predictions}
     for uid, history in histories.items():
         positives = {j for j, y in heldout[uid].items() if y == 1}
-        counts['outside'] += len(positives - catalog)
-        counts['known'] += len((positives & catalog).intersection(history))
+        counts["outside"] += len(positives - catalog)
+        counts["known"] += len((positives & catalog).intersection(history))
         truth = (positives & catalog).difference(history)
-        counts['targets'] += len(truth)
+        counts["targets"] += len(truth)
         if not truth:
-            counts['no_targets'] += 1
+            counts["no_targets"] += 1
             continue
         for name, recs in predictions.items():
             order = recs[uid]
             if any(j in history or j not in catalog for j in order):
                 raise ValueError("Ineligible recommendation")
             scores[name].append(metrics(order, truth, k))
-    if counts['no_targets'] == len(histories):
+    if counts["no_targets"] == len(histories):
         raise ValueError("No users with targets")
-    return {name: {f'Recall@{k}': mean(r), f'NDCG@{k}': mean(n)}
+    return {name: {f"Recall@{k}": mean(r), f"NDCG@{k}": mean(n)}
             for name, values in scores.items() for r, n in [zip(*values)]}, dict(counts)
 
 
@@ -56,19 +56,19 @@ def group_report(observed, keep, neighbors, rel, attr):
     rows = {}
     discount = 1 / np.log2(np.arange(2, 12))
     ideal = np.r_[0, discount.cumsum()][np.minimum(hits, 10)]
-    for name, scores in [('Релевантность', rel), ('Аттрактивность', attr)]:
+    for name, scores in [("Релевантность", rel), ("Аттрактивность", attr)]:
         order = np.lexsort((neighbors.ravel()[ids], -scores[ids], groups))
         rank = np.arange(len(order)) - np.repeat(n.cumsum()-n, n)
         take = rank < 10
         dcg = np.bincount(groups[order[take]], weights=y[order[take]]*discount[rank[take]],
                           minlength=total)
-        rows[name] = {'Все с единицей': (dcg[valid]/ideal[valid]).mean(),
-                      'С нулями и единицами': (dcg[mixed]/ideal[mixed]).mean()}
+        rows[name] = {"Все с единицей": (dcg[valid]/ideal[valid]).mean(),
+                      "С нулями и единицами": (dcg[mixed]/ideal[mixed]).mean()}
     return rows, counts
 
 
 def paired_delta(predictions, histories, heldout, catalog, comparisons, seed, repeats=2000):
-    """Парный бутстрэп разности NDCG и Recall по пользователям."""
+    """Парный bootstrap разности NDCG и Recall по пользователям."""
     import numpy as np
     keys = sorted({key for pair in comparisons for key in pair})
     values = []

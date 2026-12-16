@@ -13,7 +13,7 @@ def text_neighbors(docs, anchors, k):
     x = tfidf((f"{title} {title} {body[:350]}" for title, body in docs), 80000)
     sims = sp_matmul_topn(x[anchors], x.T.tocsr(), top_n=k+1, threshold=0.,
                           sort=True, n_threads=4)
-    items = np.full((len(anchors), k), -1, dtype='i')
+    items = np.full((len(anchors), k), -1, dtype="i")
     for row, anchor in enumerate(anchors):
         sl = slice(sims.indptr[row], sims.indptr[row + 1])
         js, scores = sims.indices[sl], sims.data[sl]
@@ -26,7 +26,7 @@ def text_neighbors(docs, anchors, k):
 
 def fuse(text, graph, k):
     """Объединение списков по обратным рангам (RRF). Значение -1 означает пропуск."""
-    result = np.full((len(text), k), -1, 'i')
+    result = np.full((len(text), k), -1, "i")
     for row, (left, right) in enumerate(zip(text, graph)):
         scores = {}
         for source in (left, right):
@@ -39,12 +39,12 @@ def fuse(text, graph, k):
 
 
 def cosine(x, a, j, batch=20000):
-    result = np.empty(len(a), dtype='f')
+    result = np.empty(len(a), dtype="f")
     for start in range(0, len(a), batch):
         sl = slice(start, start+batch)
         left, right = x[a[sl]], x[j[sl]]
         if isinstance(x, np.ndarray):
-            result[sl] = np.einsum('ij,ij->i', left, right)
+            result[sl] = np.einsum("ij,ij->i", left, right)
         else:
             result[sl] = left.multiply(right).sum(axis=1).A1
     return result

@@ -25,11 +25,11 @@ def propagate(x, adj):
 def lightgcn(pos, neg, seed, dim=32, epochs=35, lr=.025, reg=1e-4):
     rng = np.random.default_rng(seed)
     n_users, n_items = pos.shape
-    adjacency = sparse.bmat([[None, pos], [pos.T, None]], format='csr')
+    adjacency = sparse.bmat([[None, pos], [pos.T, None]], format="csr")
     degree = adjacency.sum(axis=1).A1
     d = sparse.diags(1 / np.sqrt(np.maximum(degree, 1)))
     adj = (d @ adjacency @ d).tocsr()
-    initial = rng.normal(0, .08, (n_users + n_items, dim)).astype('f')
+    initial = rng.normal(0, .08, (n_users + n_items, dim)).astype("f")
     first = np.zeros_like(initial)
     second = np.zeros_like(initial)
     u, i = pos.nonzero()
@@ -44,7 +44,7 @@ def lightgcn(pos, neg, seed, dim=32, epochs=35, lr=.025, reg=1e-4):
         j = neg.indices[neg.indptr[u] + rng.integers(nneg[u])]
         mixed = propagate(initial, adj)
         readers, articles = mixed[:n_users], mixed[n_users:]
-        margin = np.einsum('ij,ij->i', readers[u], articles[i] - articles[j])
+        margin = np.einsum("ij,ij->i", readers[u], articles[i] - articles[j])
         losses.append(float(np.logaddexp(0, -margin).mean()))
         weight = expit(-margin)
         deriv = sparse.csr_matrix((np.r_[-weight, weight], (np.r_[u, u], np.r_[i, j])),
@@ -73,4 +73,4 @@ def graph_neighbors(vectors, anchors, k, batch=256):
             values = np.take_along_axis(sim, top, axis=1)
             order = np.lexsort((top, -values), axis=1)
             result.append(active[np.take_along_axis(top, order, axis=1)])
-    return np.vstack(result).astype('i')
+    return np.vstack(result).astype("i")

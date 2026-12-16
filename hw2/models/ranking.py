@@ -4,7 +4,7 @@ from catboost import CatBoostClassifier
 
 
 def observed(histories, heldout, anchors, neighbors, size):
-    lookup = np.full(size, -1, 'i')
+    lookup = np.full(size, -1, "i")
     lookup[anchors] = np.arange(len(anchors))
     target = np.full(size, -1, np.int8)
     width = neighbors.shape[1]
@@ -33,10 +33,10 @@ def train_ranker(features, observed_s, keep, seed):
     ids, y, _, _ = observed_s
     selected = keep[ids]
     model = CatBoostClassifier(iterations=140, depth=6, learning_rate=.07, l2_leaf_reg=4,
-                               loss_function='Logloss', random_seed=seed, thread_count=4,
+                               loss_function="Logloss", random_seed=seed, thread_count=4,
                                verbose=False, allow_writing_files=False)
     model.fit(features.iloc[ids[selected]], y[selected])
-    scores = np.zeros(len(features), dtype='f')
+    scores = np.zeros(len(features), dtype="f")
     scores[keep] = model.predict_proba(features.loc[keep], thread_count=4)[:, 1]
     return scores, model
 
@@ -45,12 +45,12 @@ def recommend(histories, anchors, neighbors, keep, size, M, scores=None, popular
     """Убираем повторы по лучшей позиции. Все сортировки получают одни и те же M кандидатов."""
     scores = {} if scores is None else scores
     blends = {} if blends is None else blends
-    lookup = np.full(size, -1, 'i')
+    lookup = np.full(size, -1, "i")
     lookup[anchors] = np.arange(len(anchors))
     width = neighbors.shape[1]
-    result = {name: {} for name in ['Пул', *scores, *blends]}
+    result = {name: {} for name in ["Пул", *scores, *blends]}
     if popularity is not None:
-        result['Популярность'] = {}
+        result["Популярность"] = {}
     excluded = np.zeros(size, bool)
     for uid, hist in histories.items():
         seen = list(hist)
@@ -62,16 +62,16 @@ def recommend(histories, anchors, neighbors, keep, size, M, scores=None, popular
         ok = (items >= 0) & keep[ids] & ~excluded[items]
         ids, items = ids[ok], items[ok]
         unique, inv = np.unique(items, return_inverse=True)
-        best = np.full(len(unique), width, 'i')
+        best = np.full(len(unique), width, "i")
         np.minimum.at(best, inv, ids % width)
         top = np.lexsort((unique, best))[:M]
         pool = unique[top]
-        result['Пул'][uid] = pool
+        result["Пул"][uid] = pool
         # Для каждого кандидата считаем число опор, которые его рекомендуют.
         support = np.bincount(inv, minlength=len(unique))[top]
         ranks = {}
         for name, values in scores.items():
-            maximum = np.full(len(unique), -np.inf, 'f')
+            maximum = np.full(len(unique), -np.inf, "f")
             np.maximum.at(maximum, inv, values[ids])
             ranks[name] = maximum[top]
         for name, (source, alpha, beta) in blends.items():
@@ -81,9 +81,9 @@ def recommend(histories, anchors, neighbors, keep, size, M, scores=None, popular
             chosen = pool[order]
             if len(chosen) < 10 and popularity is not None:
                 extra = [j for j in popularity[:len(hist)+20] if j not in hist and j not in chosen]
-                chosen = np.r_[chosen, np.asarray(extra[:10-len(chosen)], dtype='i')]
+                chosen = np.r_[chosen, np.asarray(extra[:10-len(chosen)], dtype="i")]
             result[name][uid] = chosen
         if popularity is not None:
-            result['Популярность'][uid] = popularity[~excluded[popularity]][:10]
+            result["Популярность"][uid] = popularity[~excluded[popularity]][:10]
         excluded[seen] = False
     return result
