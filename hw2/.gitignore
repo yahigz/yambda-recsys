@@ -1,0 +1,24 @@
+# данные и выгрузки
+data/
+*.parquet
+*.npz
+*.npy
+*.zip
+*.gz
+
+# окружение и кеши
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.cache/
+
+# результаты локальных запусков и веса
+outputs/
+catboost_info/
+*.pt
+*.cbm
+*.pkl
+*.joblib
